@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#162a33">
+  <title>Harborline · Downtown</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="phone.css">
+  <script defer src="game.js"></script>
+</head>
+<body>
+  <main id="world" aria-label="Harborline 3D world" tabindex="-1"></main>
+  <header class="top">
+    <div class="brand"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span><div><h1>HARBORLINE</h1><p>DOWNTOWN FREE ROAM</p></div></div>
+    <div class="top-actions">
+      <button id="show-settings" type="button" aria-label="Open settings">⚙ <span>Settings</span></button>
+      <button id="show-map" type="button"><span aria-hidden="true">⌖</span> City map <kbd>M</kbd></button>
+    </div>
+  </header>
+  <section class="district" aria-label="Current location"><span class="status-light"></span><span id="district">Market District</span></section>
+  <section id="health-hud" aria-label="Health" hidden>
+    <div><strong>Health</strong><span id="health-value">100</span></div>
+    <meter id="health-bar" aria-label="Player health" min="0" max="100" value="100"></meter>
+  </section>
+  <div id="damage-flash" aria-hidden="true"></div>
+  <div id="knockout" role="status" hidden>Knocked out</div>
+  <section id="controls" aria-label="Keyboard controls">
+    <div class="control"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span id="move-label">Move</span></div>
+    <div class="control"><kbd>F</kbd><span>Enter / exit</span></div>
+    <div class="control"><kbd>E</kbd><span>Interact</span></div>
+    <div class="control"><kbd id="extra-key">Shift</kbd><span id="extra-label">Sprint</span></div>
+    <div class="control" id="jump-control"><kbd>Space</kbd><span>Jump</span></div>
+    <div class="control camera-control"><kbd>Mouse</kbd><span>Look</span></div>
+    <div class="control camera-control"><kbd>Esc</kbd><span>Release cursor</span></div>
+    <div class="control"><kbd>↑</kbd><span>Phone</span></div>
+  </section>
+  <button id="minimap" aria-label="Open city map" type="button">
+    <div class="map-heading"><span>RADAR</span><span class="radar-compass"><span id="radar-north">↑</span> N</span></div>
+    <canvas id="radar" width="440" height="360" aria-hidden="true"></canvas>
+    <div id="route-info">Select a destination</div>
+  </button>
+  <aside id="combat-hud" hidden aria-label="On-foot controls">
+    <div><strong id="combat-mode">Hands</strong><kbd>Tab</kbd></div>
+    <span id="combat-detail">LMB Punch · RMB Kick</span>
+  </aside>
+  <div id="aim-reticle" aria-hidden="true" hidden></div>
+  <div id="prompt" role="status" hidden></div>
+  <aside id="speedometer" hidden aria-label="Vehicle information"><div id="car-name"></div><div id="car-plate"></div><strong id="speed">00</strong><small>KM/H</small></aside>
+  <dialog id="settings-dialog" aria-labelledby="settings-title">
+    <div class="map-top"><div><p>HARBORLINE</p><h2 id="settings-title">Settings</h2></div><button id="close-settings" type="button" aria-label="Close settings">×</button></div>
+    <div class="settings-heading"><div><h3>Graphics quality</h3><p>Choose the detail and rendering quality for your device.</p></div><kbd>G</kbd></div>
+    <fieldset id="graphics-switch" class="quality-options" aria-label="Graphics quality" disabled>
+      <label><input type="radio" name="graphics" value="normal"><span><strong>Normal</strong><small>Smooth and lightweight</small></span></label>
+      <label><input type="radio" name="graphics" value="enhanced"><span><strong>Enhanced</strong><small>Detailed city and shadows</small></span></label>
+      <label><input type="radio" name="graphics" value="ultra"><span><strong>Ultra</strong><small>Richer detail and sharper shadows</small></span></label>
+    </fieldset>
+    <div class="settings-row"><div><h3>Cinematic shader</h3><p>Color grading, glow, and an atmospheric sky.</p></div><button id="cinematic-switch" type="button" aria-pressed="false" aria-label="Cinematic shader" disabled><strong>Off</strong><kbd>H</kbd></button></div>
+    <p class="settings-note">Ultra uses more graphics power. Resolution adjusts to help keep the game responsive.</p>
+  </dialog>
+  <dialog id="map-dialog" aria-labelledby="map-title">
+    <div class="map-top"><div><p>HARBORLINE</p><h2 id="map-title">City map</h2></div><button id="close-map" type="button" aria-label="Close map">×</button></div>
+    <div class="map-layout">
+      <canvas id="full-map" width="768" height="768" aria-label="Click any street or use the destination list to set a route"></canvas>
+      <div class="map-sidebar">
+        <div id="tracking-summary" hidden><strong id="tracked-plate"></strong><span id="tracked-detail"></span></div>
+        <p>Choose a destination</p>
+        <div id="destinations"></div>
+        <button id="clear-route" type="button">Clear route</button>
+        <p class="map-tip">Click the map to place your own waypoint.</p>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="phone-dialog" aria-label="Harborline phone">
+    <div class="phone-status"><span>HARBOR MOBILE</span><span id="phone-time"></span></div>
+    <header class="phone-header">
+      <button id="phone-back" type="button" aria-label="Go to phone home" hidden>‹</button>
+      <h2 id="phone-title">Phone</h2>
+      <button id="phone-close" type="button" aria-label="Close phone" title="Close phone (Down arrow)">↓</button>
+    </header>
+    <div id="phone-screen"></div>
+    <footer class="phone-footer"><button id="phone-home" type="button" aria-label="Phone home" title="Phone home"></button></footer>
+  </dialog>
+  <button id="play-view" type="button" hidden>Play fullscreen</button>
+  <div id="start-message">Loading Harborline…</div>
+</body>
+</html>

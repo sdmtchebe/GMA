@@ -1,0 +1,15 @@
+# GMA · Harborline
+
+Harborline is a browser-based, third-person open-world driving game. The playable build is in `dist/`.
+
+## Play
+
+Open `dist/index.html` in a WebGL-capable browser. Click **Play fullscreen** to capture the mouse; press Escape to release it.
+
+Use WASD to move or drive, F to enter or exit a car, E to interact, Space to jump or brake, M for the map, and the up arrow for the phone. Open **Settings** to choose graphics quality and the cinematic shader.
+
+## Development
+
+Install Node.js, then run `npm install` and `npm run build` to rebuild `dist/game.js` from `src/game.js`. The remaining files in `dist/` are the game's HTML, styles, and assets.
+
+Three.js is distributed under the license in `dist/THREE-LICENSE.txt`.

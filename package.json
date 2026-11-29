@@ -1,0 +1,14 @@
+{
+  "name": "gma-harborline",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "esbuild src/game.js --bundle --format=iife --target=es2022 --minify --outfile=dist/game.js"
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}
