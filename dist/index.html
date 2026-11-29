@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="phone.css">
   <script defer src="game.js"></script>
 </head>
-<body>
+<body class="loading">
   <main id="world" aria-label="Harborline 3D world" tabindex="-1"></main>
   <header class="top">
     <div class="brand"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span><div><h1>HARBORLINE</h1><p>DOWNTOWN FREE ROAM</p></div></div>
@@ -82,6 +82,16 @@
     <footer class="phone-footer"><button id="phone-home" type="button" aria-label="Phone home" title="Phone home"></button></footer>
   </dialog>
   <button id="play-view" type="button" hidden>Play fullscreen</button>
-  <div id="start-message">Loading Harborline…</div>
+  <section id="loading-screen" aria-label="Story mode loading screen" data-slide="1">
+    <div class="loading-image active" style="background-image:url('assets/load1.jpeg')"></div>
+    <div class="loading-image" style="background-image:url('assets/load2.jpeg')"></div>
+    <div class="loading-image" style="background-image:url('assets/load3.jpeg')"></div>
+    <div class="loading-image" style="background-image:url('assets/load4.jpeg')"></div>
+    <div class="loading-shade"></div>
+    <div class="loading-brand"><span class="loading-mark">H</span><span>HARBORLINE<small>DOWNTOWN FREE ROAM</small></span></div>
+    <div class="loading-copy"><p class="loading-eyebrow">WELCOME TO HARBORLINE</p><h2>Every city<br>has a story.</h2><p class="loading-caption">The streets are yours.</p></div>
+    <div class="loading-bottom"><div><p id="loading-status" role="status">Preparing the city…</p><div class="loading-track" aria-hidden="true"><div id="loading-progress"></div></div></div>
+      <button id="story-play" type="button" disabled><kbd>ENTER</kbd><span>Play story mode</span><b aria-hidden="true">→</b></button></div>
+  </section>
 </body>
 </html>

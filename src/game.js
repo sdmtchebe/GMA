@@ -16,9 +16,9 @@ import {createGraphics} from './graphics.js';
 import {createCinematic} from './cinematic.js';
 import {buildHome} from './home-interior.js';
 import {buildShowroom} from './showroom.js';
+import {createLoadingScreen} from './loading.js';
 
 const host=document.querySelector('#world');
-const message=document.querySelector('#start-message');
 const playView=document.querySelector('#play-view');
 const prompt=document.querySelector('#prompt');
 const speedDisplay=document.querySelector('#speedometer');
@@ -48,7 +48,8 @@ const keys=new Set();
 const controlKeys=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowLeft','ArrowRight','KeyF','KeyE','KeyM','Space','ShiftLeft','ShiftRight']);
 const read=(code,second)=>Number(keys.has(code)||keys.has(second));
 const wrap=(radian)=>Math.atan2(Math.sin(radian),Math.cos(radian));
-const overlayOpen=()=>mapOpen()||phoneOpen()||settingsDialog.open;
+let storyEntered=false;
+const overlayOpen=()=>!storyEntered||mapOpen()||phoneOpen()||settingsDialog.open;
 const spawn={x:10.15,z:47.0};
 let renderer,camera,scene,cars,people,player,marker,combat,graphics,cinematic,house,showroom;
 let orbit=0.12,pitch=0.31,zoom=9.4,orbitHold=0;
@@ -60,6 +61,13 @@ let renderedRevision=-1, sceneNeedsRender=true;
 let visibleDistance=zoom;
 let cameraShake=0;
 let takeover=null, interactionNote=null;
+const loading=createLoadingScreen(()=>{
+  storyEntered=true;
+  lastFrame=0;
+  sceneNeedsRender=true;
+  refreshPlayControl();
+  captureMouse(true);
+});
 const cameraTarget=new T.Vector3();
 const desiredTarget=new T.Vector3();
 
@@ -396,6 +404,7 @@ function switchGraphics() {
 
 function bindControls() {
   window.addEventListener('keydown',event=>{
+    if(!storyEntered) return;
     if(settingsDialog.open) {
       if(event.code==='Escape') {event.preventDefault();settingsDialog.close();}
       return;
@@ -628,13 +637,14 @@ async function start() {
   updateStreetFixtures(time);
   updateCamera(1);
   redrawMap();
-  message.hidden=true;
+  loading.ready();
   healthHud.hidden=false;
   refreshPlayControl();
   requestAnimationFrame(frame);
 }
 
-start().catch(error=>{
+// Let the loading artwork paint before the world is constructed.
+requestAnimationFrame(()=>setTimeout(()=>start().catch(error=>{
   console.error(error);
-  message.textContent='Harborline could not start. Open this file in a browser with WebGL 2 enabled.';
-});
+  loading.fail();
+}),0));
