@@ -4,6 +4,14 @@ export function createLoadingScreen(onPlay) {
   const status=document.querySelector('#loading-status');
   const progress=document.querySelector('#loading-progress');
   const play=document.querySelector('#story-play');
+  const restart=document.querySelector('#story-restart');
+  try {
+    const save=JSON.parse(localStorage.getItem('harborline-story-v1'));
+    if(save&&['roof','escape','done'].includes(save.stage)) {
+      restart.hidden=false;
+      play.querySelector('span').textContent=save.stage==='done'?'Continue free roam':'Continue story mode';
+    }
+  } catch {}
   const started=performance.now();
   const minimum=4500;
   let ready=false,failed=false,active=true,index=0;
@@ -22,27 +30,29 @@ export function createLoadingScreen(onPlay) {
     if(ready&&elapsed>=minimum) {
       status.textContent='Your story starts here';
       play.disabled=false;
+      restart.disabled=false;
       screen.classList.add('ready');
       return;
     }
     requestAnimationFrame(update);
   }
-  function enter() {
+  function enter(startOver=false) {
     if(play.disabled||!active) return;
     active=false;
     clearInterval(background);
     screen.hidden=true;
     document.body.classList.remove('loading');
     for(const child of document.body.children) if(child!==screen) child.inert=false;
-    onPlay();
+    onPlay(startOver);
   }
   for(const child of document.body.children) if(child!==screen) child.inert=true;
-  play.addEventListener('click',enter);
+  play.addEventListener('click',()=>enter(false));
+  restart.addEventListener('click',()=>enter(true));
   window.addEventListener('keydown',event=>{
     if(!active||event.code!=='Enter') return;
     event.preventDefault();
     event.stopImmediatePropagation();
-    enter();
+    enter(false);
   },true);
   requestAnimationFrame(update);
   return {

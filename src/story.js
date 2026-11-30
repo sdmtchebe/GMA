@@ -129,7 +129,11 @@ export function createStory(scene,city,camera,player,cars) {
     player.x=building.x;player.z=front+3.5;player.y=roofY;
     player.jumpHeight=0;player.jumpVelocity=0;player.root.visible=true;
   }
-  function begin() {
+  function begin(restart=false) {
+    if(restart) {
+      try {localStorage.removeItem(saveKey);} catch {}
+      stage='scope';aimX=0;aimY=0;
+    }
     started=true;
     if(stage==='scope') {player.root.visible=false;setStage('scope');}
     else if(stage==='roof') {positionRoof();setStage('roof');}

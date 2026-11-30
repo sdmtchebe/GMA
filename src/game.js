@@ -63,9 +63,9 @@ let visibleDistance=zoom;
 let cameraShake=0;
 let takeover=null, interactionNote=null;
 let storyHadCamera=false;
-const loading=createLoadingScreen(()=>{
+const loading=createLoadingScreen(restart=>{
   storyEntered=true;
-  story.begin();
+  story.begin(restart);
   lastFrame=0;
   sceneNeedsRender=true;
   refreshPlayControl();

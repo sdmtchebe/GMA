@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#162a33">
   <title>Harborline · Downtown</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=story-2">
   <link rel="stylesheet" href="phone.css">
-  <script defer src="game.js"></script>
+  <script defer src="game.js?v=story-2"></script>
 </head>
 <body class="loading">
   <main id="world" aria-label="Harborline 3D world" tabindex="-1"></main>
@@ -95,7 +95,7 @@
     <div class="loading-brand"><span class="loading-mark">H</span><span>HARBORLINE<small>DOWNTOWN FREE ROAM</small></span></div>
     <div class="loading-copy"><p class="loading-eyebrow">WELCOME TO HARBORLINE</p><h2>Every city<br>has a story.</h2><p class="loading-caption">The streets are yours.</p></div>
     <div class="loading-bottom"><div><p id="loading-status" role="status">Preparing the city…</p><div class="loading-track" aria-hidden="true"><div id="loading-progress"></div></div></div>
-      <button id="story-play" type="button" disabled><kbd>ENTER</kbd><span>Play story mode</span><b aria-hidden="true">→</b></button></div>
+      <div class="loading-actions"><button id="story-restart" type="button" hidden disabled>Restart story</button><button id="story-play" type="button" disabled><kbd>ENTER</kbd><span>Play story mode</span><b aria-hidden="true">→</b></button></div></div>
   </section>
 </body>
 </html>
