@@ -17,6 +17,7 @@ import {createCinematic} from './cinematic.js';
 import {buildHome} from './home-interior.js';
 import {buildShowroom} from './showroom.js';
 import {createLoadingScreen} from './loading.js';
+import {createStory} from './story.js';
 
 const host=document.querySelector('#world');
 const playView=document.querySelector('#play-view');
@@ -51,7 +52,7 @@ const wrap=(radian)=>Math.atan2(Math.sin(radian),Math.cos(radian));
 let storyEntered=false;
 const overlayOpen=()=>!storyEntered||mapOpen()||phoneOpen()||settingsDialog.open;
 const spawn={x:10.15,z:47.0};
-let renderer,camera,scene,cars,people,player,marker,combat,graphics,cinematic,house,showroom;
+let renderer,camera,scene,cars,people,player,marker,combat,graphics,cinematic,house,showroom,story;
 let orbit=0.12,pitch=0.31,zoom=9.4,orbitHold=0;
 let resumeMouseLook=false;
 let time=0,mapClock=0,selected=null,trackedCar=null,route=[],arrived=false;
@@ -61,8 +62,10 @@ let renderedRevision=-1, sceneNeedsRender=true;
 let visibleDistance=zoom;
 let cameraShake=0;
 let takeover=null, interactionNote=null;
+let storyHadCamera=false;
 const loading=createLoadingScreen(()=>{
   storyEntered=true;
+  story.begin();
   lastFrame=0;
   sceneNeedsRender=true;
   refreshPlayControl();
@@ -294,7 +297,7 @@ function updateRoute() {
 }
 
 function redrawMap() {
-  drawMaps(player,player.car?.yaw??orbit,arrived?[]:route,selected,routeLength(route),cars,arrived,trackedCar);
+  drawMaps(player,player.car?.yaw??orbit,arrived?[]:route,selected,routeLength(route),cars,arrived,trackedCar,story?.mapCar);
 }
 
 function cameraClearance(direction,limit) {
@@ -430,6 +433,14 @@ function bindControls() {
       if(!event.repeat) switchGraphics();
       return;
     }
+    if(story.blocksControls) {event.preventDefault();return;}
+    if(story.onRoof) {
+      if(event.code==='KeyE'&&!event.repeat) {event.preventDefault();story.interact();return;}
+      if(['KeyW','KeyA','KeyS','KeyD','ArrowLeft','ArrowRight'].includes(event.code)) {
+        event.preventDefault();keys.add(event.code);
+      }
+      return;
+    }
     if(event.code==='Tab'&&!mapOpen()&&!player.car&&!takeover&&player.health>0&&
        (document.pointerLockElement===host||event.target===host||event.target===document.body)) {
       event.preventDefault();
@@ -480,6 +491,8 @@ function bindControls() {
   });
   host.addEventListener('pointerdown',event=>{
     if(overlayOpen()||takeover||player.car||player.health===0||document.pointerLockElement!==host) return;
+    if(event.button===0&&story.shoot()) {event.preventDefault();return;}
+    if(story.onRoof||story.blocksControls) return;
     if(startAttack(combat,event.button,orbit)) event.preventDefault();
   });
   host.addEventListener('contextmenu',event=>{
@@ -487,6 +500,7 @@ function bindControls() {
   });
   document.addEventListener('mousemove',event=>{
     if(document.pointerLockElement!==host||overlayOpen()||(!event.movementX&&!event.movementY)) return;
+    if(story.moveAim(event.movementX,event.movementY)) return;
     orbit=wrap(orbit+event.movementX*0.0038);
     pitch=clamp(pitch+event.movementY*0.0034,-0.31,1.10);
     orbitHold=3.5;
@@ -528,6 +542,18 @@ function frame(now) {
   if(!overlayOpen()) {
     time+=dt;
     orbitHold=Math.max(0,orbitHold-dt);
+    const storyCamera=story.update(dt,time,keys,orbit);
+    if(storyHadCamera&&!storyCamera) {
+      if(story.stage==='escape') orbit=-Math.PI/2;
+      cameraTarget.set(player.x,player.y+1.49,player.z);
+      visibleDistance=zoom;
+    }
+    storyHadCamera=storyCamera;
+    if(storyCamera) {
+      animatePerson(player,camera,dt);
+      updateHud();
+      updateCombatHud(combat,combatHud,false);
+    } else {
     if(takeover) {
       const result=advanceTakeover(takeover,scene,player,cars,people,dt);
       if(result!=='active') {
@@ -565,6 +591,7 @@ function frame(now) {
       const pulse=1+Math.sin(time*3.7)*0.12;
       marker.scale.set(pulse,1,pulse);
       marker.children[1].position.y=1.65+0.16*Math.sin(time*3.7);
+    }
     }
   } else if(mapOpen()&&trackedCar) {
     time+=dt;
@@ -605,6 +632,7 @@ async function start() {
   player=createPerson(scene,'mainfront',spawn.x,spawn.z,2.13);
   player.jumpHeight=0;
   player.jumpVelocity=0;
+  story=createStory(scene,city,camera,player,cars);
   combat=createCombat(scene);
   graphics=createGraphics(renderer,scene,city,host,graphicsSwitch,cars);
   graphics.init();

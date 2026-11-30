@@ -249,7 +249,7 @@ function overlays(ctx,w,h,centerX,centerZ,scale,point,yaw,route,plotCars,track,r
 }
 
 let active;
-export function drawMaps(point,yaw,route,target,remaining,cars,arrived,track) {
+export function drawMaps(point,yaw,route,target,remaining,cars,arrived,track,missionCar=null) {
   const ctx=radar.getContext('2d');
   const {width:w,height:h}=radar;
   const scale=2.55;
@@ -268,11 +268,18 @@ export function drawMaps(point,yaw,route,target,remaining,cars,arrived,track) {
     const z=h/2-Math.sin(yaw)*dx+Math.cos(yaw)*dz;
     drawTrackedCar(ctx,Math.max(15,Math.min(w-15,x)),Math.max(15,Math.min(h-15,z)),null);
   }
+  if(missionCar) {
+    const dx=(missionCar.x-point.x)*scale,dz=(missionCar.z-point.z)*scale;
+    const x=Math.max(12,Math.min(w-12,w/2+Math.cos(yaw)*dx+Math.sin(yaw)*dz));
+    const y=Math.max(12,Math.min(h-12,h/2-Math.sin(yaw)*dx+Math.cos(yaw)*dz));
+    missionDot(ctx,x,y);
+  }
   north.style.transform='rotate('+(-yaw)+'rad)';
   if(dialog.open) {
     const big=full.getContext('2d');
     big.drawImage(base,0,0);
     overlays(big,full.width,full.height,0,0,full.width/fullSize,point,yaw,route,null,track);
+    if(missionCar) missionDot(big,full.width/2+missionCar.x*full.width/fullSize,full.height/2+missionCar.z*full.height/fullSize);
   }
   const distance=track?Math.round(Math.hypot(track.x-point.x,track.z-point.z)):0;
   const label=track?'Live · '+track.registration.plate+' · '+distance+' m':
@@ -294,4 +301,9 @@ export function drawMaps(point,yaw,route,target,remaining,cars,arrived,track) {
       button.setAttribute('aria-pressed',String(destination===active));
     }
   }
+}
+
+function missionDot(ctx,x,y) {
+  ctx.save();ctx.beginPath();ctx.arc(x,y,8,0,Math.PI*2);
+  ctx.fillStyle='#39bfff';ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='#e5faff';ctx.stroke();ctx.restore();
 }
