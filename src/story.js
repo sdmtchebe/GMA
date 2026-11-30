@@ -35,10 +35,11 @@ export function createStory(scene,city,camera,player,cars) {
   let stage=savedState?.stage??'chase',age=0,driveTime=0,aimX=0,aimY=0,aimCooldown=0;
   let shotAt=0,saveClock=0,missionCar=null,started=false;
   let hits=0,shotMessage='',shotMessageTime=0,elevatorStart=null,collapsed=false,timeAtLastUpdate=0;
+  const crashOrigin=new T.Vector3();
   const ray=new T.Raycaster();
   const point=new T.Vector3(),target=new T.Vector3();
   const group=new T.Group();scene.add(group);
-  const helicopter=new T.Group();group.add(helicopter);
+  const helicopter=new T.Group();helicopter.name='Story helicopter';group.add(helicopter);
   part(helicopter,steel,0,0,0,1.8,1.35,3.3,ball);
   part(helicopter,glass,0,0.15,-1.25,1.45,0.95,1.2,ball);
   const pilot=part(helicopter,mat('#d3a789'),0.25,0.20,-1.38,0.34,0.40,0.32,ball);
@@ -76,6 +77,7 @@ export function createStory(scene,city,camera,player,cars) {
   engineHit.name='story-engine-target';
   const pilotHit=part(helicopter,hitMat,0.20,0.18,-1.36,0.48,0.48,0.48,ball);
   const chaseCar=createCar(scene,modelIndex['ford-suv'],0,0,Math.PI/2);
+  chaseCar.group.name='Story getaway car';
   group.add(chaseCar.group);
   setCarDriver(chaseCar,chaseCar.registration.owner.face);
   const rooftop=new T.Group();scene.add(rooftop);
@@ -160,6 +162,14 @@ export function createStory(scene,city,camera,player,cars) {
     const puff=new T.Sprite(new T.SpriteMaterial({map:dustTexture,transparent:true,opacity:0,depthWrite:false}));
     blast.add(puff);dust.push(puff);
   }
+  const crashEffect=new T.Group();crashEffect.name='Helicopter crash explosion';scene.add(crashEffect);crashEffect.visible=false;
+  const crashFire=[],crashSmoke=[],crashFragments=[];
+  for(let i=0;i<12;i++) {
+    const fire=new T.Sprite(new T.SpriteMaterial({map:fireTexture,transparent:true,depthWrite:false,toneMapped:false}));
+    const puff=new T.Sprite(new T.SpriteMaterial({map:dustTexture,transparent:true,depthWrite:false}));
+    const fragment=part(crashEffect,dark,0,0,0,0.16+i%3*0.07,0.12,0.32);
+    crashEffect.add(fire,puff);crashFire.push(fire);crashSmoke.push(puff);crashFragments.push(fragment);
+  }
   function persist(next=stage) {
     try {localStorage.setItem(saveKey,JSON.stringify({stage:next,x:player.x,z:player.z}));} catch {}
   }
@@ -171,6 +181,7 @@ export function createStory(scene,city,camera,player,cars) {
     carMarker.visible=next==='escape';
     blast.visible=next==='explosion';
     collapse.visible=next==='explosion';
+    crashEffect.visible=false;
     success.hidden=next!=='success';
     ui.hidden=next==='done'||next==='success';
     subtitle.hidden=true;fade.style.opacity='0';
@@ -224,7 +235,7 @@ export function createStory(scene,city,camera,player,cars) {
     aimY=Math.min(0.42,aimY+0.012);
     if(ray.intersectObjects([engineHit,pilotHit],false).length) {
       hits++;
-      if(hits>=3) {shotAt=timeAtLastUpdate;setStage('crash');}
+      if(hits>=3) {shotAt=timeAtLastUpdate;crashOrigin.copy(helicopter.position);setStage('crash');}
       else {shotMessage='Hit confirmed · '+hits+'/3';shotMessageTime=1.7;}
     } else {
       shotMessage='Missed · lead the moving target';shotMessageTime=1.5;
@@ -250,7 +261,8 @@ export function createStory(scene,city,camera,player,cars) {
     rotor.rotation.y+=dt*23;
     tailRotor.rotation.x+=dt*30;
     if(stage==='chase'||stage==='scope'||stage==='crash') {
-      const chaseX=building.x+Math.sin(time*0.19)*17;
+      // Both vehicles travel east, with the helicopter behind the getaway car.
+      const chaseX=building.x-15+(time*2.2)%50;
       helicopter.position.set(chaseX-7+Math.sin(time*1.1)*1.8,8.7+Math.sin(time*1.3)*1.4,1.8+Math.sin(time*0.7)*1.3);
       helicopter.rotation.set(Math.sin(time)*0.07,-Math.PI/2,Math.sin(time*1.5)*0.11);
       chaseCar.x=chaseX;chaseCar.z=1.8;chaseCar.yaw=Math.PI/2;
@@ -276,11 +288,31 @@ export function createStory(scene,city,camera,player,cars) {
       } else {
         engineFire.visible=true;
         engineFire.scale.setScalar(0.8+Math.sin(time*20)*0.17);
-        helicopter.position.y-=age*age*2.4;
+        helicopter.position.copy(crashOrigin);
+        helicopter.position.x+=age*2.0;
+        helicopter.position.y=Math.max(0.42,crashOrigin.y-age*age*3.4);
         helicopter.rotation.z=age*1.4;
         camera.position.copy(eye);camera.lookAt(helicopter.position);
-        text('Helicopter hit','Radio: Nice shot!');
-        if(age>3.2) {positionRoof();camera.fov=57;camera.updateProjectionMatrix();setStage('roof');}
+        const impact=Math.sqrt(Math.max(0,crashOrigin.y-0.42)/3.4);
+        const blastAge=age-impact;
+        if(blastAge>=0) {
+          crashEffect.visible=true;
+          crashEffect.position.set(crashOrigin.x+impact*2,0.3,crashOrigin.z);
+          helicopter.visible=false;
+          for(let i=0;i<crashFire.length;i++) {
+            const a=i*2.399,spread=Math.min(4,blastAge*(2.2+i%3));
+            crashFire[i].position.set(Math.cos(a)*spread,1+blastAge*1.1+(i%3)*0.35,Math.sin(a)*spread);
+            const size=Math.min(6,0.8+blastAge*4);crashFire[i].scale.set(size,size,1);
+            crashFire[i].material.opacity=Math.max(0,1-blastAge/2.1);
+            crashSmoke[i].position.set(Math.cos(a)*spread*0.65,1+blastAge*3+(i%3),Math.sin(a)*spread*0.65);
+            const cloud=Math.min(8,1+blastAge*3);crashSmoke[i].scale.set(cloud,cloud,1);
+            crashSmoke[i].material.opacity=Math.min(0.8,blastAge*2)*Math.max(0,1-blastAge/3.2);
+            crashFragments[i].position.set(Math.cos(a)*blastAge*5,Math.max(0,blastAge*5-blastAge*blastAge*3),Math.sin(a)*blastAge*5);
+            crashFragments[i].rotation.set(blastAge*4+i,blastAge*2,blastAge*3);
+          }
+        }
+        text(blastAge>=0?'Helicopter destroyed':'Helicopter hit','Radio: Nice shot!');
+        if(age>impact+2.7) {positionRoof();camera.fov=57;camera.updateProjectionMatrix();setStage('roof');}
       }
       return true;
     }
