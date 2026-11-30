@@ -8,7 +8,7 @@ Open `dist/index.html` in a WebGL-capable browser. Click **Play fullscreen** to 
 
 Use WASD to move or drive, F to enter or exit a car, E to interact, Space to jump or brake, M for the map, and the up arrow for the phone. Open **Settings** to choose graphics quality and the cinematic shader.
 
-The first Story Mode session begins with an opening mission. Use the mouse to aim the scope and left-click to fire, then follow the mission objectives. Story checkpoints are saved automatically in this browser's local storage; clearing browser data or switching browsers removes access to that save.
+The first Story Mode session begins with a chase viewed through a scope. After the chase, use the mouse to aim and left-click to land three hits on the helicopter's engine or pilot, then follow the mission objectives. Story checkpoints are saved automatically in this browser's local storage; clearing browser data or switching browsers removes access to that save. Choose **Restart story** on the loading screen to replay the opening.
 
 ## Development
 
